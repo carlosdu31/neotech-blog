@@ -1,0 +1,695 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Le Banc d'Essai — Journal tech indépendant</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Newsreader (éditorial) & Inter (interface) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;0,6..72,700;1,6..72,400&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        serif: ['Newsreader', 'Georgia', 'serif'],
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        html { scroll-behavior: smooth; }
+        .no-scrollbar::-webkit-scrollbar { display: none; }
+        .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    </style>
+</head>
+<body class="bg-[#fafaf9] text-stone-900 dark:bg-[#111110] dark:text-stone-100 transition-colors duration-200 font-sans antialiased selection:bg-amber-200 selection:text-stone-900 dark:selection:bg-amber-500/30 dark:selection:text-amber-100">
+
+    <!-- ==================== HEADER ÉDITORIAL ==================== -->
+    <header class="sticky top-0 z-40 bg-[#fafaf9]/90 dark:bg-[#111110]/90 backdrop-blur-md border-b border-stone-200 dark:border-stone-800">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6">
+            <div class="flex items-center justify-between h-16 md:h-20 gap-4">
+                
+                <!-- Marque éditoriale anonyme -->
+                <a href="#" onclick="resetFilters(event)" class="flex flex-col shrink-0 group">
+                    <span class="font-serif text-2xl sm:text-[26px] font-semibold tracking-tight leading-none text-stone-900 dark:text-stone-50">
+                        Le Banc d'Essai
+                    </span>
+                    <span class="text-[11px] uppercase tracking-[0.14em] text-stone-500 dark:text-stone-400 mt-1">
+                        Journal tech indépendant
+                    </span>
+                </a>
+
+                <!-- Actions droite : recherche & thème -->
+                <div class="flex items-center gap-2 sm:gap-3">
+                    <div class="relative hidden sm:block w-52 md:w-64">
+                        <svg class="w-4 h-4 text-stone-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-5.2-5.2m1.7-4.3a6.5 6.5 0 11-13 0 6.5 6.5 0 0113 0z"/>
+                        </svg>
+                        <input id="searchInput" type="search" placeholder="Rechercher..." oninput="handleSearch(this.value)"
+                            class="w-full pl-9 pr-3 py-1.5 text-sm rounded-full bg-stone-100 dark:bg-stone-900 border border-stone-200 dark:border-stone-800 text-stone-900 dark:text-stone-100 placeholder-stone-400 focus:outline-none focus:border-stone-400 dark:focus:border-stone-600 transition-colors">
+                    </div>
+
+                    <!-- Bouton recherche mobile -->
+                    <button onclick="toggleMobileSearch()" class="sm:hidden p-2 rounded-full border border-stone-200 dark:border-stone-800 text-stone-600 dark:text-stone-300" aria-label="Rechercher">
+                        <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-5.2-5.2m1.7-4.3a6.5 6.5 0 11-13 0 6.5 6.5 0 0113 0z"/>
+                        </svg>
+                    </button>
+
+                    <!-- Bouton Mode Clair / Sombre -->
+                    <button onclick="toggleTheme()" class="p-2 rounded-full border border-stone-200 dark:border-stone-800 text-stone-700 dark:text-stone-300 hover:bg-stone-100 dark:hover:bg-stone-800 transition-colors" aria-label="Changer de thème">
+                        <svg class="w-4 h-4 hidden dark:block" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M12 3v1.5m0 15V21m9-9h-1.5M4.5 12H3m15.36-6.36l-1.06 1.06M6.7 17.3l-1.06 1.06m12.72 0l-1.06-1.06M6.7 6.7L5.64 5.64M16 12a4 4 0 11-8 0 4 4 0 018 0z"/>
+                        </svg>
+                        <svg class="w-4 h-4 block dark:hidden" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M20.35 15.35A9 9 0 018.65 3.65 9.003 9.003 0 0012 21a9 9 0 008.35-5.65z"/>
+                        </svg>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Recherche mobile -->
+            <div id="mobileSearchBox" class="hidden sm:hidden pb-3">
+                <input id="mobileSearchInput" type="search" placeholder="Rechercher un article, un sujet..." oninput="handleSearch(this.value)"
+                    class="w-full px-4 py-2 text-sm rounded-full bg-stone-100 dark:bg-stone-900 border border-stone-200 dark:border-stone-800 focus:outline-none focus:border-stone-400">
+            </div>
+
+            <!-- Barre de rubriques -->
+            <nav class="flex items-center gap-1 sm:gap-2 overflow-x-auto no-scrollbar pb-3 pt-1 border-t border-stone-100 dark:border-stone-800/60" id="categoryBar">
+                <!-- Généré en JS -->
+            </nav>
+        </div>
+    </header>
+
+    <!-- ==================== CONTENU PRINCIPAL ==================== -->
+    <main class="max-w-6xl mx-auto px-4 sm:px-6 py-8 md:py-12 space-y-12 md:space-y-16">
+
+        <!-- ARTICLE À LA UNE (affiché quand on est sur Tout sans recherche) -->
+        <section id="featuredSection" class="cursor-pointer group" onclick="openArticle(1)">
+            <div class="grid md:grid-cols-12 gap-6 md:gap-10 items-center pb-10 border-b border-stone-200 dark:border-stone-800">
+                <div class="md:col-span-7 overflow-hidden rounded-2xl border border-stone-200 dark:border-stone-800 bg-stone-100 dark:bg-stone-900 aspect-[16/10]" id="featuredVisual"></div>
+                <div class="md:col-span-5 space-y-4">
+                    <div class="flex items-center gap-2.5 text-xs font-medium uppercase tracking-wider text-stone-500 dark:text-stone-400">
+                        <span class="text-amber-700 dark:text-amber-400 font-semibold">À la une</span>
+                        <span>•</span>
+                        <span id="featuredCategory">Smartphones</span>
+                    </div>
+                    <h1 id="featuredTitle" class="font-serif text-3xl sm:text-4xl font-semibold leading-[1.15] tracking-tight text-stone-900 dark:text-stone-50 group-hover:text-amber-700 dark:group-hover:text-amber-400 transition-colors"></h1>
+                    <p id="featuredExcerpt" class="text-stone-600 dark:text-stone-400 text-base leading-relaxed"></p>
+                    <div class="flex items-center gap-3 pt-1 text-xs text-stone-500 dark:text-stone-400">
+                        <span id="featuredDate"></span>
+                        <span>•</span>
+                        <span id="featuredReadTime"></span>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- GRILLE D'ARTICLES -->
+        <section class="space-y-6">
+            <div class="flex items-baseline justify-between gap-4">
+                <h2 id="gridHeading" class="font-serif text-2xl font-semibold text-stone-900 dark:text-stone-100">Dernières publications</h2>
+                <span id="articlesCount" class="text-xs text-stone-500 dark:text-stone-400 shrink-0"></span>
+            </div>
+
+            <div id="articlesGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-x-8 gap-y-10">
+                <!-- Généré en JS -->
+            </div>
+
+            <!-- État vide -->
+            <div id="emptyState" class="hidden text-center py-16 border border-dashed border-stone-300 dark:border-stone-700 rounded-2xl">
+                <p class="font-serif text-xl text-stone-700 dark:text-stone-300">Aucun article ne correspond à cette recherche.</p>
+                <button onclick="resetFilters()" class="mt-4 px-5 py-2 rounded-full text-sm font-medium bg-stone-900 text-white dark:bg-stone-100 dark:text-stone-900 hover:opacity-90 transition-opacity">
+                    Afficher tous les articles
+                </button>
+            </div>
+        </section>
+
+        <!-- BLOC NEWSLETTER SOBRE -->
+        <section class="border-t border-b border-stone-200 dark:border-stone-800 py-10 md:py-12">
+            <div class="max-w-xl mx-auto text-center space-y-3">
+                <h3 class="font-serif text-2xl sm:text-3xl font-semibold text-stone-900 dark:text-stone-50">La lettre du dimanche</h3>
+                <p class="text-sm text-stone-600 dark:text-stone-400 leading-relaxed">
+                    Un résumé court de ce qui vaut vraiment le détour cette semaine, sans publicité ni lien sponsorisé.
+                </p>
+                <form onsubmit="handleNewsletter(event)" class="flex flex-col sm:flex-row gap-2.5 pt-3 max-w-md mx-auto">
+                    <input id="newsletterEmail" type="email" required placeholder="Votre adresse e-mail"
+                        class="flex-1 px-4 py-2.5 text-sm rounded-full bg-white dark:bg-stone-900 border border-stone-300 dark:border-stone-700 text-stone-900 dark:text-stone-100 placeholder-stone-400 focus:outline-none focus:border-stone-600 dark:focus:border-stone-400">
+                    <button type="submit" class="px-5 py-2.5 rounded-full text-sm font-medium bg-stone-900 text-white dark:bg-stone-100 dark:text-stone-900 hover:opacity-90 transition-opacity shrink-0">
+                        S'inscrire
+                    </button>
+                </form>
+                <p id="newsletterMsg" class="hidden text-xs font-medium pt-1"></p>
+            </div>
+        </section>
+    </main>
+
+    <!-- ==================== PIED DE PAGE ANONYME ==================== -->
+    <footer class="max-w-6xl mx-auto px-4 sm:px-6 pb-12 pt-4">
+        <div class="flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-stone-500 dark:text-stone-400">
+            <div class="text-center sm:text-left">
+                <span class="font-serif text-sm font-semibold text-stone-800 dark:text-stone-200">Le Banc d'Essai</span>
+                <span class="mx-2">—</span>
+                <span>Notes indépendantes, sans affiliation ni contenu sponsorisé.</span>
+            </div>
+            <div>© 2026 — Édition libre</div>
+        </div>
+    </footer>
+
+    <!-- ==================== VUE LECTEUR (MODALE) ==================== -->
+    <div id="readerModal" class="fixed inset-0 z-50 hidden overflow-y-auto bg-stone-950/60 backdrop-blur-sm p-2 sm:p-6" onclick="closeOnBackdrop(event)">
+        <article class="relative max-w-2xl mx-auto bg-[#fafaf9] dark:bg-[#161614] rounded-2xl border border-stone-200 dark:border-stone-800 shadow-2xl overflow-hidden my-4">
+            
+            <!-- Barre supérieure -->
+            <div class="sticky top-0 z-20 flex items-center justify-between px-5 sm:px-8 py-4 bg-[#fafaf9]/95 dark:bg-[#161614]/95 backdrop-blur-sm border-b border-stone-200 dark:border-stone-800">
+                <span id="modalCat" class="text-xs font-semibold uppercase tracking-wider text-amber-700 dark:text-amber-400"></span>
+                <button onclick="closeReader()" class="p-1.5 rounded-full hover:bg-stone-200 dark:hover:bg-stone-800 text-stone-600 dark:text-stone-300 transition-colors" aria-label="Fermer">
+                    <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/>
+                    </svg>
+                </button>
+            </div>
+
+            <!-- Illustration SVG -->
+            <div id="modalVisual" class="w-full h-56 sm:h-64 bg-stone-100 dark:bg-stone-900 border-b border-stone-200 dark:border-stone-800"></div>
+
+            <!-- Contenu -->
+            <div class="px-6 sm:px-10 py-8 space-y-6">
+                <div class="space-y-3">
+                    <h2 id="modalTitle" class="font-serif text-3xl sm:text-4xl font-semibold leading-tight text-stone-900 dark:text-stone-50"></h2>
+                    <div class="flex items-center gap-3 text-xs text-stone-500 dark:text-stone-400">
+                        <span id="modalDate"></span>
+                        <span>•</span>
+                        <span id="modalReadTime"></span>
+                    </div>
+                </div>
+
+                <div id="modalBody" class="space-y-5 font-serif text-[18px] leading-[1.7] text-stone-800 dark:text-stone-200"></div>
+
+                <!-- Encadré verdict -->
+                <div class="p-5 rounded-xl bg-stone-100 dark:bg-stone-900 border border-stone-200 dark:border-stone-800 space-y-1.5">
+                    <p class="text-[11px] font-semibold uppercase tracking-wider text-stone-500 dark:text-stone-400">En bref</p>
+                    <p id="modalVerdict" class="text-sm text-stone-700 dark:text-stone-300 leading-relaxed"></p>
+                </div>
+
+                <!-- Actions Like & Partage -->
+                <div class="flex flex-wrap items-center justify-between gap-3 pt-4 border-t border-stone-200 dark:border-stone-800">
+                    <button id="likeBtn" onclick="toggleLike()" class="inline-flex items-center gap-2 px-4 py-2 rounded-full text-sm font-medium border border-stone-300 dark:border-stone-700 hover:bg-stone-100 dark:hover:bg-stone-800 transition-colors">
+                        <svg id="likeIcon" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z"/>
+                        </svg>
+                        <span>J'aime</span>
+                        <span id="likeCount" class="text-xs font-semibold opacity-80">0</span>
+                    </button>
+
+                    <button onclick="shareArticle()" class="inline-flex items-center gap-2 px-4 py-2 rounded-full text-sm font-medium border border-stone-300 dark:border-stone-700 hover:bg-stone-100 dark:hover:bg-stone-800 transition-colors">
+                        <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M8.684 13.342C8.886 12.938 9 12.482 9 12c0-.482-.114-.938-.316-1.342m0 2.684a3 3 0 110-2.684m0 2.684l6.632 3.316m-6.632-6l6.632-3.316m0 0a3 3 0 105.367-2.684 3 3 0 00-5.367 2.684zm0 9.316a3 3 0 105.368 2.684 3 3 0 00-5.368-2.684z"/>
+                        </svg>
+                        Copier le lien
+                    </button>
+                </div>
+
+                <!-- Commentaires -->
+                <div class="pt-6 border-t border-stone-200 dark:border-stone-800 space-y-4">
+                    <h3 class="font-serif text-xl font-semibold text-stone-900 dark:text-stone-100">
+                        Commentaires <span id="commentCount" class="text-sm font-sans font-normal text-stone-500"></span>
+                    </h3>
+
+                    <form onsubmit="addComment(event)" class="space-y-3">
+                        <input id="commentPseudo" type="text" placeholder="Pseudo (optionnel)"
+                            class="w-full sm:w-56 px-3.5 py-2 text-sm rounded-lg bg-white dark:bg-stone-900 border border-stone-300 dark:border-stone-700 focus:outline-none focus:border-stone-500">
+                        <textarea id="commentText" rows="3" required placeholder="Une remarque, un retour d'expérience ?"
+                            class="w-full px-3.5 py-2.5 text-sm rounded-lg bg-white dark:bg-stone-900 border border-stone-300 dark:border-stone-700 focus:outline-none focus:border-stone-500 resize-none"></textarea>
+                        <button type="submit" class="px-4 py-2 rounded-full text-xs font-semibold uppercase tracking-wide bg-stone-900 text-white dark:bg-stone-100 dark:text-stone-900 hover:opacity-90 transition-opacity">
+                            Publier
+                        </button>
+                    </form>
+
+                    <div id="commentsList" class="space-y-3 pt-2"></div>
+                </div>
+            </div>
+        </article>
+    </div>
+
+    <!-- TOAST -->
+    <div id="toast" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-[60] hidden px-4 py-2 rounded-full bg-stone-900 text-white dark:bg-stone-100 dark:text-stone-900 text-xs font-medium shadow-lg"></div>
+
+    <!-- ==================== SCRIPT ==================== -->
+    <script>
+        const categories = ['Tout', 'Smartphones', 'Ordinateurs', 'Audio', 'Montres connectées', 'Avancées tech'];
+
+        // Illustrations SVG minimalistes intégrées (thème papier/encre adapté clair/sombre)
+        function getSVG(id) {
+            const palette = {
+                1: `<svg viewBox="0 0 400 240" class="w-full h-full"><rect width="400" height="240" class="fill-stone-100 dark:fill-stone-900"/><rect x="155" y="34" width="90" height="172" rx="14" class="fill-white dark:fill-stone-800 stroke-stone-400 dark:stroke-stone-600" stroke-width="2"/><line x1="186" y1="48" x2="214" y2="48" class="stroke-stone-300 dark:stroke-stone-600" stroke-width="2.5" stroke-linecap="round"/><circle cx="200" cy="188" r="3" class="fill-stone-300 dark:fill-stone-600"/><rect x="167" y="64" width="66" height="106" rx="4" class="fill-stone-100 dark:fill-stone-900"/><line x1="176" y1="86" x2="220" y2="86" class="stroke-amber-600/70" stroke-width="3" stroke-linecap="round"/><line x1="176" y1="100" x2="208" y2="100" class="stroke-stone-300 dark:stroke-stone-700" stroke-width="2.5" stroke-linecap="round"/><line x1="176" y1="112" x2="216" y2="112" class="stroke-stone-300 dark:stroke-stone-700" stroke-width="2.5" stroke-linecap="round"/></svg>`,
+                2: `<svg viewBox="0 0 400 240" class="w-full h-full"><rect width="400" height="240" class="fill-stone-100 dark:fill-stone-900"/><rect x="95" y="48" width="210" height="126" rx="8" class="fill-white dark:fill-stone-800 stroke-stone-400 dark:stroke-stone-600" stroke-width="2"/><path d="M68 178 H332 L320 192 H80 Z" class="fill-stone-300 dark:fill-stone-700"/><rect x="155" y="96" width="90" height="28" rx="14" class="fill-stone-100 dark:fill-stone-900 stroke-stone-400 dark:stroke-stone-500" stroke-width="1.5"/><rect x="160" y="101" width="58" height="18" rx="9" class="fill-amber-600/80"/></svg>`,
+                3: `<svg viewBox="0 0 400 240" class="w-full h-full"><rect width="400" height="240" class="fill-stone-100 dark:fill-stone-900"/><path d="M135 135 C135 55, 265 55, 265 135" fill="none" class="stroke-stone-500 dark:stroke-stone-400" stroke-width="8" stroke-linecap="round"/><rect x="120" y="122" width="32" height="58" rx="14" class="fill-white dark:fill-stone-800 stroke-stone-400 dark:stroke-stone-500" stroke-width="2"/><rect x="248" y="122" width="32" height="58" rx="14" class="fill-white dark:fill-stone-800 stroke-stone-400 dark:stroke-stone-500" stroke-width="2"/><circle cx="200" cy="148" r="22" fill="none" class="stroke-amber-600/60" stroke-width="1.5" stroke-dasharray="4 4"/></svg>`,
+                4: `<svg viewBox="0 0 400 240" class="w-full h-full"><rect width="400" height="240" class="fill-stone-100 dark:fill-stone-900"/><rect x="176" y="28" width="48" height="36" rx="6" class="fill-stone-300 dark:fill-stone-700"/><rect x="176" y="176" width="48" height="36" rx="6" class="fill-stone-300 dark:fill-stone-700"/><rect x="152" y="58" width="96" height="124" rx="22" class="fill-white dark:fill-stone-800 stroke-stone-400 dark:stroke-stone-500" stroke-width="2.5"/><path d="M168 124 H182 L192 94 L204 148 L214 114 L220 124 H232" fill="none" class="stroke-amber-600" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg>`,
+                5: `<svg viewBox="0 0 400 240" class="w-full h-full"><rect width="400" height="240" class="fill-stone-100 dark:fill-stone-900"/><rect x="112" y="72" width="166" height="96" rx="12" class="fill-white dark:fill-stone-800 stroke-stone-400 dark:stroke-stone-500" stroke-width="2.5"/><rect x="278" y="102" width="14" height="36" rx="4" class="fill-stone-400 dark:fill-stone-500"/><rect x="124" y="84" width="118" height="72" rx="6" class="fill-amber-600/75"/><path d="M192 98 L178 122 H194 L188 142 L206 116 H190 Z" class="fill-white dark:fill-stone-900"/></svg>`,
+                6: `<svg viewBox="0 0 400 240" class="w-full h-full"><rect width="400" height="240" class="fill-stone-100 dark:fill-stone-900"/><circle cx="200" cy="120" r="62" class="fill-white dark:fill-stone-800 stroke-stone-400 dark:stroke-stone-500" stroke-width="2"/><circle cx="200" cy="120" r="40" class="fill-stone-100 dark:fill-stone-900 stroke-stone-300 dark:stroke-stone-600" stroke-width="2"/><circle cx="200" cy="120" r="20" class="fill-stone-800 dark:fill-stone-950"/><circle cx="192" cy="112" r="5" class="fill-amber-500/80"/></svg>`,
+                7: `<svg viewBox="0 0 400 240" class="w-full h-full"><rect width="400" height="240" class="fill-stone-100 dark:fill-stone-900"/><rect x="82" y="86" width="236" height="68" rx="6" class="fill-white dark:fill-stone-800 stroke-stone-400 dark:stroke-stone-500" stroke-width="2"/><g class="fill-stone-300 dark:fill-stone-700"><rect x="100" y="98" width="38" height="44" rx="3"/><rect x="152" y="98" width="38" height="44" rx="3"/><rect x="204" y="98" width="38" height="44" rx="3"/><rect x="256" y="98" width="38" height="44" rx="3"/></g><rect x="204" y="98" width="38" height="44" rx="3" class="fill-amber-600/75"/></svg>`,
+                8: `<svg viewBox="0 0 400 240" class="w-full h-full"><rect width="400" height="240" class="fill-stone-100 dark:fill-stone-900"/><rect x="130" y="72" width="140" height="106" rx="34" class="fill-white dark:fill-stone-800 stroke-stone-400 dark:stroke-stone-500" stroke-width="2"/><line x1="132" y1="112" x2="268" y2="112" class="stroke-stone-300 dark:stroke-stone-600" stroke-width="2"/><rect x="182" y="128" width="36" height="8" rx="4" class="fill-amber-600/70"/></svg>`,
+                9: `<svg viewBox="0 0 400 240" class="w-full h-full"><rect width="400" height="240" class="fill-stone-100 dark:fill-stone-900"/><rect x="148" y="68" width="104" height="104" rx="14" class="fill-white dark:fill-stone-800 stroke-stone-400 dark:stroke-stone-500" stroke-width="2"/><rect x="174" y="94" width="52" height="52" rx="6" class="fill-amber-600/20 stroke-amber-600" stroke-width="2"/><g class="stroke-stone-300 dark:stroke-stone-600" stroke-width="2"><line x1="120" y1="95" x2="148" y2="95"/><line x1="120" y1="120" x2="148" y2="120"/><line x1="120" y1="145" x2="148" y2="145"/><line x1="252" y1="95" x2="280" y2="95"/><line x1="252" y1="120" x2="280" y2="120"/><line x1="252" y1="145" x2="280" y2="145"/></g></svg>`
+            };
+            return palette[id] || palette[1];
+        }
+
+        // 9 articles complets, ton naturel et humain, 100 % anonyme
+        const articles = [
+            {
+                id: 1,
+                category: 'Smartphones',
+                title: "Pourquoi j'ai arrêté de changer de téléphone tous les ans",
+                excerpt: "Entre deux générations haut de gamme, il faut souvent sortir la loupe. Retour honnête sur ce qui justifie encore un achat en fin 2026.",
+                date: '14 décembre 2026',
+                readTime: '4 min',
+                baseLikes: 28,
+                body: [
+                    "On ne va pas se mentir : pendant longtemps, changer de smartphone chaque année donnait l'impression de tenir un objet vraiment nouveau. Aujourd'hui, même en passant d'un modèle de 2024 à un modèle de fin 2026, la sensation en main est presque identique.",
+                    "Les fiches techniques alignent des pourcentages flatteurs, des écrans un peu plus lumineux en plein soleil et des scores sur des applications de test que personne n'ouvre dans la vraie vie. Dans un usage normal — messages, navigation, photo de famille, vidéo — un bon appareil d'il y a deux ou trois ans ne ralentit pas.",
+                    "La seule vraie amélioration qui se ressent au quotidien cette année, c'est l'autonomie. Tenir deux grosses journées sans surveiller le pourcentage en fin d'après-midi apporte un confort bien plus concret que dix chevaux de plus sous le capot. Pour le reste, garder son téléphone quatre ans est devenu non seulement raisonnable, mais franchement logique."
+                ],
+                verdict: "Si votre téléphone actuel tient encore la journée et reçoit les mises à jour de sécurité, gardez-le. Un simple remplacement de batterie coûte beaucoup moins cher qu'un nouvel appareil."
+            },
+            {
+                id: 2,
+                category: 'Ordinateurs',
+                title: "Autonomie vs puissance : les portables de 2026 ont-ils enfin réglé le dilemme ?",
+                excerpt: "Longtemps, il fallait choisir entre un sac léger et un chargeur toujours branché. Les machines de cette année changent vraiment la donne.",
+                date: '10 décembre 2026',
+                readTime: '5 min',
+                baseLikes: 34,
+                body: [
+                    "Pendant des années, acheter un ordinateur portable relevait du compromis agaçant. On prenait une machine fine et silencieuse pour finir à chercher une prise à 14 h, ou on optait pour un modèle puissant qui soufflait dès qu'on ouvrait une dizaine d'onglets.",
+                    "Avec les dernières puces basse consommation — qu'il s'agisse d'architecture ARM ou des nouveaux processeurs x86 enfin remis à niveau — ce dilemme s'est largement estompé. Un portable fin de milieu ou haut de gamme encaisse aujourd'hui une vraie journée de travail avec encore de la marge le soir.",
+                    "Reste le problème de la réparabilité : la mémoire soudée et les batteries collées restent trop fréquentes. On gagne en finesse et en silence, mais on perd la liberté de faire évoluer sa machine au bout de trois ans."
+                ],
+                verdict: "L'équilibre autonomie/puissance est enfin atteint. Avant d'acheter, regardez surtout la qualité du clavier, de l'écran et la réparabilité plutôt que les fréquences annoncées."
+            },
+            {
+                id: 3,
+                category: 'Audio',
+                title: "Casques à réduction de bruit : on a atteint le silence, et maintenant ?",
+                excerpt: "Dans les transports ou en open space, les meilleurs casques font des merveilles. Leurs vrais défauts ne sont plus là où on les attend.",
+                date: '6 décembre 2026',
+                readTime: '4 min',
+                baseLikes: 19,
+                body: [
+                    "Il y a cinq ans, les casques à réduction de bruit active peinaient encore à couper les voix aiguës et les bruits soudains. En 2026, les références du marché isolent tellement bien qu'on oublie presque le ronronnement du métro.",
+                    "Le mode transparence a lui aussi progressé au point de devenir naturel. On peut commander un café sans enlever son casque ni hurler, ce qui était loin d'être le cas auparavant.",
+                    "Alors, que reste-t-il à améliorer ? Le poids, la chaleur autour des oreilles après deux heures d'écoute, et surtout la durabilité des pièces d'usure. Un bon casque devrait au minimum proposer des coussinets et une batterie remplaçables sans outil spécial."
+                ],
+                verdict: "Inutile de courir après la toute dernière version si vous possédez déjà un bon modèle récent : les progrès d'une année sur l'autre sont devenus marginaux."
+            },
+            {
+                id: 4,
+                category: 'Montres connectées',
+                title: "Montres connectées : gadget médical ou vraie utilité au poignet ?",
+                excerpt: "Les capteurs s'accumulent et les alertes aussi. Faut-il vraiment porter un ordinateur miniature 24 heures sur 24 ?",
+                date: '2 décembre 2026',
+                readTime: '5 min',
+                baseLikes: 22,
+                body: [
+                    "Les montres connectées savent aujourd'hui mesurer la fréquence cardiaque en continu, suivre le sommeil, détecter des irrégularités et enregistrer une sortie de course avec une précision honorable.",
+                    "Sur le terrain, ce qui fonctionne vraiment bien reste pourtant simple : lire une notification sans sortir son téléphone, lancer un minuteur, suivre une séance de sport et surveiller son niveau de récupération sur plusieurs semaines.",
+                    "Le revers de la médaille, c'est l'anxiété des chiffres. Se réveiller avec un score de sommeil moyen alors qu'on se sent en forme n'aide pas grand monde. Et recharger sa montre tous les soirs ou tous les deux jours finit par lasser pas mal d'utilisateurs."
+                ],
+                verdict: "Un excellent outil si vous cherchez un suivi sportif régulier et un filtre à notifications. Un gadget vite rangé dans un tiroir si vous n'aimez pas recharger un écran de plus."
+            },
+            {
+                id: 5,
+                category: 'Avancées tech',
+                title: "Batteries silicium-carbone : la vraie révolution silencieuse de l'année",
+                excerpt: "Personne n'en fait la une des présentations, mais c'est sans doute la seule évolution matérielle qui améliore vraiment notre quotidien.",
+                date: '28 novembre 2026',
+                readTime: '5 min',
+                baseLikes: 41,
+                body: [
+                    "Les écrans pliants et les assistants vocaux font le spectacle, mais le changement le plus utile de 2026 se cache à l'intérieur des boîtiers. Les batteries silicium-carbone permettent d'augmenter la densité énergétique sans épaissir les appareils.",
+                    "Concrètement, un smartphone au format classique embarque désormais des capacités qui auraient nécessité un modèle ultra-épais il y a seulement deux ans. La tenue par grand froid est également un peu moins capricieuse.",
+                    "Il reste toutefois à vérifier leur vieillissement sur trois ou quatre ans d'utilisation réelle. Sur le papier les chiffres sont rassurants, mais seul le temps confirmera si elles encaissent les centaines de cycles mieux que le lithium-ion traditionnel."
+                ],
+                verdict: "Moins spectaculaire qu'un écran pliant, mais infiniment plus pratique tous les jours : plus d'endurance sans alourdir la poche."
+            },
+            {
+                id: 6,
+                category: 'Smartphones',
+                title: "Photo mobile en 2026 : le traitement logiciel va-t-il trop loin ?",
+                excerpt: "À force de vouloir des images parfaites instantanément, nos téléphones finissent parfois par fabriquer une scène qui n'a jamais existé.",
+                date: '24 novembre 2026',
+                readTime: '4 min',
+                baseLikes: 29,
+                body: [
+                    "Ouvrez une photo prise de nuit avec un téléphone récent : le ciel est propre, les ombres sont débouchées, les visages sont nets. Techniquement, c'est impressionnant. Visuellement, c'est parfois étrange.",
+                    "Le HDR trop agressif et la netteté artificielle écrasent souvent l'ambiance réelle d'un lieu. Une ruelle sombre ne devrait pas ressembler à une photo prise en plein après-midi, et un ciel nuageux n'a pas besoin de virer au bleu saturé.",
+                    "Heureusement, quelques marques recommencent à proposer des modes de rendu plus doux et plus naturels. Prendre une photo agréable reste une affaire d'équilibre, pas de surenchère algorithmique."
+                ],
+                verdict: "Pour de la photo souvenir, les smartphones sont imbattables. Mais si vous aimez un rendu naturel, n'hésitez pas à baisser légèrement la netteté ou à tester un mode photo moins traité."
+            },
+            {
+                id: 7,
+                category: 'Ordinateurs',
+                title: "16 Go de RAM minimum : pourquoi il faut fuir les portables d'entrée de gamme à 8 Go",
+                excerpt: "Une économie de quelques dizaines d'euros à l'achat qui se paie très vite par des ralentissements frustrants.",
+                date: '19 novembre 2026',
+                readTime: '4 min',
+                baseLikes: 47,
+                body: [
+                    "En 2026, vendre encore un ordinateur portable neuf avec 8 Go de mémoire vive devrait être un avertissement clair sur l'étiquette. Entre le système d'exploitation, le navigateur web qui consomme de plus en plus et les appels vidéo, la limite est atteinte en quelques minutes.",
+                    "Le problème, c'est que cette mémoire est presque toujours soudée à la carte mère sur les machines grand public. Impossible d'ajouter une barrette plus tard quand l'ordinateur commence à ramer.",
+                    "Même pour un usage bureautique simple, passer à 16 Go offre une fluidité nettement supérieure et prolonge la durée de vie de la machine de plusieurs années."
+                ],
+                verdict: "C'est la règle la plus simple à retenir avant d'acheter un ordinateur : mieux vaut un processeur un peu moins cher mais 16 Go de RAM plutôt que l'inverse."
+            },
+            {
+                id: 8,
+                category: 'Audio',
+                title: "Écouteurs sans fil : pourquoi la durée de vie des batteries reste un problème",
+                excerpt: "Pratiques, compacts, performants… mais encore trop souvent impossibles à réparer une fois que l'autonomie s'effondre.",
+                date: '14 novembre 2026',
+                readTime: '4 min',
+                baseLikes: 31,
+                body: [
+                    "C'est le sujet que les fiches techniques passent sous silence. Au bout de deux à trois ans d'utilisation quotidienne, les minuscules batteries intégrées dans les écouteurs sans fil perdent une bonne partie de leur capacité.",
+                    "Il n'est pas rare qu'un des deux côtés se décharge deux fois plus vite que l'autre, rendant la paire inutilisable pour un appel ou un trajet un peu long. Et dans la majorité des cas, tout est collé et scellé.",
+                    "Pour les faire durer un peu plus, éviter de les laisser vides pendant des semaines et ne pas abuser de la charge rapide aide légèrement, mais le vrai problème reste la conception même du produit."
+                ],
+                verdict: "Tant que les fabricants ne rendront pas les batteries remplaçables, évitez de dépenser une fortune dans des intra-auriculaires en espérant les garder six ans."
+            },
+            {
+                id: 9,
+                category: 'Avancées tech',
+                title: "L'IA locale dans nos appareils : ce qui est vraiment utile vs le marketing",
+                excerpt: "Faire tourner des outils intelligents sans envoyer ses données sur un serveur est une bonne idée, à condition de savoir faire le tri.",
+                date: '8 novembre 2026',
+                readTime: '5 min',
+                baseLikes: 38,
+                body: [
+                    "Chaque sortie de produit s'accompagne désormais d'un long discours sur l'intelligence artificielle embarquée. Une bonne moitié relève du gadget qu'on essaie une fois avant de l'oublier.",
+                    "Ce qui rend vraiment service en local est beaucoup plus discret : la transcription propre d'une note vocale dans le train sans réseau, la recherche instantanée dans des milliers de photos, ou le filtrage efficace du bruit de fond pendant un appel.",
+                    "Le vrai avantage de l'exécution locale, c'est la tranquillité d'esprit. Vos fichiers, vos messages et votre voix restent sur votre machine, sans dépendre d'un abonnement supplémentaire ni d'une connexion fibre."
+                ],
+                verdict: "Ignorez les promesses spectaculaires et retenez ce qui fonctionne vite, hors ligne et en silence dans votre flux de travail habituel."
+            }
+        ];
+
+        // --- ÉTAT & LOCALSTORAGE ---
+        let currentCategory = 'Tout';
+        let currentSearch = '';
+        let openArticleId = null;
+
+        function getStore(key, fallback) {
+            try {
+                const raw = localStorage.getItem(key);
+                return raw ? JSON.parse(raw) : fallback;
+            } catch {
+                return fallback;
+            }
+        }
+        function setStore(key, value) {
+            try { localStorage.setItem(key, JSON.stringify(value)); } catch {}
+        }
+
+        let likesState = getStore('bde_likes', {});
+        let commentsState = getStore('bde_comments', {});
+
+        // --- INIT ---
+        document.addEventListener('DOMContentLoaded', () => {
+            if (getStore('bde_theme', 'light') === 'dark') {
+                document.documentElement.classList.add('dark');
+            }
+            renderCategories();
+            renderFeatured();
+            renderGrid();
+        });
+
+        function toggleTheme() {
+            const isDark = document.documentElement.classList.toggle('dark');
+            setStore('bde_theme', isDark ? 'dark' : 'light');
+        }
+
+        function toggleMobileSearch() {
+            document.getElementById('mobileSearchBox').classList.toggle('hidden');
+        }
+
+        // --- RUBRIQUES & RECHERCHE ---
+        function renderCategories() {
+            const bar = document.getElementById('categoryBar');
+            bar.innerHTML = categories.map(cat => {
+                const active = cat === currentCategory;
+                return `<button onclick="selectCategory('${cat}')" class="shrink-0 px-3.5 py-1.5 rounded-full text-xs sm:text-sm font-medium transition-colors ${
+                    active
+                        ? 'bg-stone-900 text-white dark:bg-stone-100 dark:text-stone-900'
+                        : 'text-stone-600 dark:text-stone-400 hover:text-stone-900 dark:hover:text-stone-100 hover:bg-stone-100 dark:hover:bg-stone-800/70'
+                }">${cat}</button>`;
+            }).join('');
+        }
+
+        function selectCategory(cat) {
+            currentCategory = cat;
+            renderCategories();
+            renderGrid();
+            updateFeaturedVisibility();
+        }
+
+        function handleSearch(val) {
+            currentSearch = val.trim().toLowerCase();
+            const d = document.getElementById('searchInput');
+            const m = document.getElementById('mobileSearchInput');
+            if (d.value !== val) d.value = val;
+            if (m.value !== val) m.value = val;
+            renderGrid();
+            updateFeaturedVisibility();
+        }
+
+        function resetFilters(e) {
+            if (e) e.preventDefault();
+            currentCategory = 'Tout';
+            currentSearch = '';
+            document.getElementById('searchInput').value = '';
+            document.getElementById('mobileSearchInput').value = '';
+            renderCategories();
+            renderGrid();
+            updateFeaturedVisibility();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function updateFeaturedVisibility() {
+            const featured = document.getElementById('featuredSection');
+            if (currentCategory === 'Tout' && !currentSearch) {
+                featured.classList.remove('hidden');
+            } else {
+                featured.classList.add('hidden');
+            }
+        }
+
+        function renderFeatured() {
+            const a = articles[0];
+            document.getElementById('featuredVisual').innerHTML = getSVG(a.id);
+            document.getElementById('featuredCategory').textContent = a.category;
+            document.getElementById('featuredTitle').textContent = a.title;
+            document.getElementById('featuredExcerpt').textContent = a.excerpt;
+            document.getElementById('featuredDate').textContent = a.date;
+            document.getElementById('featuredReadTime').textContent = `${a.readTime} de lecture`;
+        }
+
+        // --- GRILLE ---
+        function renderGrid() {
+            const grid = document.getElementById('articlesGrid');
+            const empty = document.getElementById('emptyState');
+            const count = document.getElementById('articlesCount');
+            const heading = document.getElementById('gridHeading');
+
+            const filtered = articles.filter(a => {
+                // Exclure l'article à la une de la grille uniquement en vue par défaut
+                if (currentCategory === 'Tout' && !currentSearch && a.id === 1) return false;
+                const matchCat = currentCategory === 'Tout' || a.category === currentCategory;
+                const matchSearch = !currentSearch ||
+                    a.title.toLowerCase().includes(currentSearch) ||
+                    a.excerpt.toLowerCase().includes(currentSearch) ||
+                    a.category.toLowerCase().includes(currentSearch);
+                return matchCat && matchSearch;
+            });
+
+            heading.textContent = currentCategory === 'Tout' ? 'Dernières publications' : currentCategory;
+            count.textContent = `${filtered.length} article${filtered.length > 1 ? 's' : ''}`;
+
+            if (filtered.length === 0) {
+                grid.innerHTML = '';
+                empty.classList.remove('hidden');
+                return;
+            }
+            empty.classList.add('hidden');
+
+            grid.innerHTML = filtered.map(a => `
+                <article onclick="openArticle(${a.id})" class="group cursor-pointer flex flex-col space-y-3.5">
+                    <div class="overflow-hidden rounded-xl border border-stone-200 dark:border-stone-800 bg-stone-100 dark:bg-stone-900 aspect-[16/10]">
+                        <div class="w-full h-full group-hover:scale-[1.03] transition-transform duration-300">
+                            ${getSVG(a.id)}
+                        </div>
+                    </div>
+                    <div class="flex items-center gap-2 text-[11px] font-medium uppercase tracking-wider text-stone-500 dark:text-stone-400">
+                        <span class="text-amber-700 dark:text-amber-400">${a.category}</span>
+                        <span>•</span>
+                        <span>${a.readTime}</span>
+                    </div>
+                    <h3 class="font-serif text-xl font-semibold leading-snug text-stone-900 dark:text-stone-50 group-hover:text-amber-700 dark:group-hover:text-amber-400 transition-colors">
+                        ${a.title}
+                    </h3>
+                    <p class="text-sm text-stone-600 dark:text-stone-400 leading-relaxed line-clamp-3">
+                        ${a.excerpt}
+                    </p>
+                    <p class="text-xs text-stone-400 dark:text-stone-500 pt-1">${a.date}</p>
+                </article>
+            `).join('');
+        }
+
+        // --- LECTEUR MODAL ---
+        function openArticle(id) {
+            const a = articles.find(x => x.id === id);
+            if (!a) return;
+            openArticleId = id;
+
+            document.getElementById('modalCat').textContent = a.category;
+            document.getElementById('modalVisual').innerHTML = getSVG(a.id);
+            document.getElementById('modalTitle').textContent = a.title;
+            document.getElementById('modalDate').textContent = a.date;
+            document.getElementById('modalReadTime').textContent = `${a.readTime} de lecture`;
+            document.getElementById('modalBody').innerHTML = a.body.map(p => `<p>${p}</p>`).join('');
+            document.getElementById('modalVerdict').textContent = a.verdict;
+
+            updateLikeUI(a);
+            renderComments(a.id);
+
+            document.getElementById('readerModal').classList.remove('hidden');
+            document.body.classList.add('overflow-hidden');
+        }
+
+        function closeReader() {
+            document.getElementById('readerModal').classList.add('hidden');
+            document.body.classList.remove('overflow-hidden');
+            openArticleId = null;
+        }
+
+        function closeOnBackdrop(e) {
+            if (e.target.id === 'readerModal') closeReader();
+        }
+
+        document.addEventListener('keydown', e => {
+            if (e.key === 'Escape') closeReader();
+        });
+
+        // --- LIKES (LOCALSTORAGE) ---
+        function updateLikeUI(a) {
+            const isLiked = !!likesState[a.id];
+            const total = a.baseLikes + (isLiked ? 1 : 0);
+            document.getElementById('likeCount').textContent = total;
+            const btn = document.getElementById('likeBtn');
+            const icon = document.getElementById('likeIcon');
+            if (isLiked) {
+                btn.classList.add('border-amber-600', 'text-amber-700', 'dark:text-amber-400', 'bg-amber-50', 'dark:bg-amber-500/10');
+                icon.setAttribute('fill', 'currentColor');
+            } else {
+                btn.classList.remove('border-amber-600', 'text-amber-700', 'dark:text-amber-400', 'bg-amber-50', 'dark:bg-amber-500/10');
+                icon.setAttribute('fill', 'none');
+            }
+        }
+
+        function toggleLike() {
+            if (!openArticleId) return;
+            const a = articles.find(x => x.id === openArticleId);
+            likesState[openArticleId] = !likesState[openArticleId];
+            setStore('bde_likes', likesState);
+            updateLikeUI(a);
+        }
+
+        // --- PARTAGE ---
+        function shareArticle() {
+            const url = `${window.location.href.split('#')[0]}#article-${openArticleId}`;
+            const temp = document.createElement('input');
+            document.body.appendChild(temp);
+            temp.value = url;
+            temp.select();
+            document.execCommand('copy');
+            document.body.removeChild(temp);
+            showToast('Lien copié dans le presse-papiers.');
+        }
+
+        // --- COMMENTAIRES (LOCALSTORAGE) ---
+        function renderComments(articleId) {
+            const list = commentsState[articleId] || [];
+            document.getElementById('commentCount').textContent = list.length ? `(${list.length})` : '';
+            const container = document.getElementById('commentsList');
+            if (list.length === 0) {
+                container.innerHTML = `<p class="text-xs text-stone-400 italic">Aucun commentaire pour le moment.</p>`;
+                return;
+            }
+            container.innerHTML = list.map(c => `
+                <div class="p-4 rounded-xl bg-white dark:bg-stone-900 border border-stone-200 dark:border-stone-800 space-y-1">
+                    <div class="flex items-center justify-between text-xs">
+                        <span class="font-semibold text-stone-800 dark:text-stone-200">${escapeHTML(c.author)}</span>
+                        <span class="text-stone-400">${c.date}</span>
+                    </div>
+                    <p class="text-sm text-stone-600 dark:text-stone-300 leading-relaxed">${escapeHTML(c.text)}</p>
+                </div>
+            `).join('');
+        }
+
+        function addComment(e) {
+            e.preventDefault();
+            if (!openArticleId) return;
+            const pseudoEl = document.getElementById('commentPseudo');
+            const textEl = document.getElementById('commentText');
+            const author = pseudoEl.value.trim() || 'Lecteur anonyme';
+            const text = textEl.value.trim();
+            if (!text) return;
+
+            if (!commentsState[openArticleId]) commentsState[openArticleId] = [];
+            commentsState[openArticleId].unshift({
+                author,
+                text,
+                date: "À l'instant"
+            });
+            setStore('bde_comments', commentsState);
+            pseudoEl.value = '';
+            textEl.value = '';
+            renderComments(openArticleId);
+            showToast('Commentaire publié.');
+        }
+
+        function escapeHTML(str) {
+            const div = document.createElement('div');
+            div.textContent = str;
+            return div.innerHTML;
+        }
+
+        // --- NEWSLETTER ---
+        function handleNewsletter(e) {
+            e.preventDefault();
+            const email = document.getElementById('newsletterEmail').value.trim();
+            const msg = document.getElementById('newsletterMsg');
+            msg.className = 'text-xs font-medium pt-1 text-amber-700 dark:text-amber-400';
+            msg.textContent = `C'est noté : ${email} a bien été enregistré.`;
+            document.getElementById('newsletterEmail').value = '';
+        }
+
+        // --- TOAST ---
+        let toastTimeout;
+        function showToast(text) {
+            const el = document.getElementById('toast');
+            el.textContent = text;
+            el.classList.remove('hidden');
+            clearTimeout(toastTimeout);
+            toastTimeout = setTimeout(() => el.classList.add('hidden'), 2600);
+        }
+    </script>
+</body>
+</html>
